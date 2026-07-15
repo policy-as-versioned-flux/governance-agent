@@ -1,0 +1,5 @@
+# Demonstrator scope (SPEC.md §6): exactly one watched dependency, exactly
+# one signal source. The full spec's watched-dependencies list (gitsign,
+# Flux, the Crossplane AWS provider-family) is explicitly out of scope here.
+- repo: kyverno/kyverno
+  source: github-security-advisories
