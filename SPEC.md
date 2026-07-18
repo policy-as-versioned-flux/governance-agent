@@ -79,14 +79,21 @@ like any other change.
 **Stated:** the agent never edits `workloads/kyverno/`, `cloud/`, `rationale/`, or any tagged
 release content, directly or indirectly, under any circumstance.
 
-**Enforcement mechanism (not just a promise):** the agent's GitHub App / token is scoped to
-`issues: write`, `contents: read` on the `policy` repo — **no** `contents: write`, no
-`pull-requests: write`. This is enforced by GitHub's own API authorization, not by the agent's
-application logic. If the agent's code had a bug and attempted to push a commit or open a PR, the
-GitHub API would reject the call with `403 Forbidden` regardless of what the code intended — the
-invariant holds even under a buggy or compromised agent, because it's a permission boundary, not a
-behavioural guideline. This is the same pattern as ADR-0006's determinism (issue 22): the
-guarantee comes from what's structurally possible, not from asking nicely.
+**Enforcement mechanism (not just a promise) — corrected 2026-07-18, wave-1 audit:** this section
+originally described the mechanism as a scoped GitHub App token (`issues: write`, `contents: read`
+only, GitHub API-enforced 403 on any write attempt). No such App or scoped token was ever actually
+set up anywhere in this estate — every write here runs on the same full-access personal `gh` auth
+used throughout the org, which genuinely *could* push a commit or open a PR against `policy` if
+the code asked it to. The real, verified guarantee is narrower and code-level, not a permission
+boundary: the demonstrator's only write path anywhere is `gh issue create` — grep-verified, no
+`git`/`gh pr` call exists in the script at all, so there is no code path that could touch
+enforcement content even if it tried. This is the same never-calls-the-forbidden-thing pattern
+`sunset-escalator.sh`'s own header states honestly for its narrower "never automerged" invariant
+(that script genuinely needs `contents:write`+`pull-requests:write` to open a PR at all, so its
+guarantee rests on the code never calling `gh pr merge`, not on a permission it doesn't have). A
+token that also carried write access could still call those endpoints directly — that residual is
+real, for both scripts, and should have been stated as such from the start rather than claimed as
+a hard permission boundary that doesn't exist.
 
 ## 6. Bounded demonstrator scope (issue 24)
 

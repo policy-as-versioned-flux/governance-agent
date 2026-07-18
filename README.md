@@ -3,7 +3,16 @@
 Agent governance layer (ADR-0007, issue 23): spec + thin demonstrator.
 
 [`SPEC.md`](SPEC.md) — signal ingestion, noise reduction, decision framing, PR/issue surfacing,
-and the never-edits-enforcement invariant with its enforcement mechanism (GitHub App token scope).
+and the never-edits-enforcement invariant with its enforcement mechanism. **Correction (2026-07-18,
+wave-1 audit)**: earlier drafts of this line and SPEC.md described the mechanism as a scoped
+GitHub App token (`issues:write`/`contents:read`, 403-enforced) — no such App or scoped token was
+ever actually set up anywhere in this estate; every write here runs on the same full-access
+personal `gh` auth as everything else in the org. The real, verified guarantee is code-level: the
+demonstrator's only write path anywhere is `gh issue create` (grep-verified, no `git`/`gh pr`
+calls exist in the script at all), the same never-calls-the-forbidden-thing pattern
+`sunset-escalator.sh`'s own header already states honestly. A token that also carried write
+access *could* still call those endpoints directly — that residual is real, same as
+`sunset-escalator.sh`'s own admission below.
 
 The demonstrator (issue 24) is a separate, deliberately narrow implementation of one signal path
 through this spec — see SPEC.md §6 for its exact scope.
@@ -16,7 +25,7 @@ instead of `policy`'s rationale. Within `ESCALATION_WINDOW_DAYS` (default 30) of
 sunset date: an escalation issue against `fleet`, checkbox-framed like the demonstrator's. On or
 after the date: a machine-opened retirement PR removing that array element — never merged by this
 script (see the script's own header for the honest enforcement discussion: unlike the
-demonstrator's hard `issues:write`-only token boundary, opening a PR genuinely needs
+demonstrator's code-level, single-write-path shape, opening a PR genuinely needs
 `contents:write`+`pull-requests:write`, so what actually holds "never automerged" is the code
 never calling `gh pr merge`, plus `fleet`'s org-wide `allow_auto_merge:false`, ADR-0010).
 
