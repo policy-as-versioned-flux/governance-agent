@@ -8,8 +8,10 @@ wave-1 audit)**: earlier drafts of this line and SPEC.md described the mechanism
 GitHub App token (`issues:write`/`contents:read`, 403-enforced) — no such App or scoped token was
 ever actually set up anywhere in this estate; every write here runs on the same full-access
 personal `gh` auth as everything else in the org. The real, verified guarantee is code-level: the
-demonstrator's only write path anywhere is `gh issue create` (grep-verified, no `git`/`gh pr`
-calls exist in the script at all), the same never-calls-the-forbidden-thing pattern
+demonstrator's only writes are `gh issue create` and `gh label create` (repo metadata, not
+enforcement content; grep-verified, no `git`/`gh pr` calls exist in the script at all — earlier
+drafts said "only `gh issue create`", overlooking the label create, corrected 2026-07-20), the
+same never-calls-the-forbidden-thing pattern
 `sunset-escalator.sh`'s own header already states honestly. A token that also carried write
 access *could* still call those endpoints directly — that residual is real, same as
 `sunset-escalator.sh`'s own admission below.

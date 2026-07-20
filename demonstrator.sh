@@ -4,10 +4,13 @@
 # (severity floor + dedup) -> a business decision framed per SPEC.md §3,
 # opened as a GitHub issue against the policy repo.
 #
-# The only write this script performs anywhere is `gh issue create` --
-# no `git`, no `gh pr`, no policy-repo checkout. That's the enforcement
-# mechanism from SPEC.md §5 made concrete: this script has no code path
-# that could touch policy content even if it tried.
+# The only writes this script performs are `gh issue create` and `gh label
+# create` (the label the issues get filed under) -- no `git`, no `gh pr`, no
+# policy-repo checkout, so no code path touches policy *content* even if it
+# tried. That's the enforcement mechanism from SPEC.md §5 made concrete.
+# (A label is repo metadata, not enforcement content; earlier drafts said
+# "the only write is gh issue create", overlooking the label create -- the
+# load-bearing claim is "nothing writes enforcement content", which holds.)
 set -euo pipefail
 POLICY_REPO="${POLICY_REPO:-policy-as-versioned-flux/policy}"
 DEP_REPO="kyverno/kyverno"

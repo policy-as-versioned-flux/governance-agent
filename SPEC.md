@@ -85,9 +85,12 @@ only, GitHub API-enforced 403 on any write attempt). No such App or scoped token
 set up anywhere in this estate — every write here runs on the same full-access personal `gh` auth
 used throughout the org, which genuinely *could* push a commit or open a PR against `policy` if
 the code asked it to. The real, verified guarantee is narrower and code-level, not a permission
-boundary: the demonstrator's only write path anywhere is `gh issue create` — grep-verified, no
-`git`/`gh pr` call exists in the script at all, so there is no code path that could touch
-enforcement content even if it tried. This is the same never-calls-the-forbidden-thing pattern
+boundary: the demonstrator's only writes are `gh issue create` and `gh label create` (repo
+metadata, not enforcement content) — grep-verified, no `git`/`gh pr` call exists in the script at
+all, so there is no code path that could touch enforcement content even if it tried. (Earlier
+drafts said "the only write is `gh issue create`", overlooking the `gh label create` on line 24;
+corrected 2026-07-20. The load-bearing claim — nothing writes enforcement content — is unaffected:
+a label is not enforcement content.) This is the same never-calls-the-forbidden-thing pattern
 `sunset-escalator.sh`'s own header states honestly for its narrower "never automerged" invariant
 (that script genuinely needs `contents:write`+`pull-requests:write` to open a PR at all, so its
 guarantee rests on the code never calling `gh pr merge`, not on a permission it doesn't have). A
